@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Testes do calendário</title>
+<style>body { font: 16px/1.6 system-ui, sans-serif; margin: 24px; } .falhou { color: #b00020; font-weight: 700; }</style>
+<h1 id="resumo"></h1>
+<ul id="lista"></ul>
+<script src="calendario.js"></script>
+<script>
+const C = Calendario;
+const dados = {
+  nome: "Igreja", endereco: "Rua 1", conferido: "2027-01-01",
+  secretaria: { dias: [2, 3, 4, 5, 6], turnos: [["08:00", "12:00"], ["13:30", "18:00"]] },
+  missas: [
+    { dia: 0, hora: "19:00", nome: "Santa Missa" }, { dia: 0, hora: "09:00", nome: "Santa Missa" },
+    { dia: 3, hora: "19:30", nome: "Intercessão" }, { dia: 5, hora: "15:00", nome: "Sagrado Coração", mensal: 1 }
+  ],
+  especiais: [{ data: "2027-01-01", titulo: "Ano-Novo" }, { data: "2027-01-03", titulo: "Epifania", missas: [{ hora: "10:00", nome: "Solene" }] }]
+};
+const em = (a, m, d, h = 0, min = 0) => new Date(a, m - 1, d, h, min);
+const horas = d => C.missasDoDia(d, dados).missas.map(m => m.hora).join();
+const proxima = d => { const [dia] = C.porVir(d, 15, dados); return [C.iso(dia.data), dia.missas[0].hora, dia.missas[0].espera].join(" "); };
+const casos = [
+  ["domingo sai em ordem de horário", horas(em(2027, 1, 10)), "09:00,19:00"],
+  ["segunda não tem missa", horas(em(2027, 1, 11)), ""],
+  ["1ª sexta do mês tem a missa mensal", horas(em(2027, 2, 5)), "15:00"],
+  ["2ª sexta não tem", horas(em(2027, 2, 12)), ""],
+  ["data especial substitui o dia", horas(em(2027, 1, 3)), "10:00"],
+  ["data especial sem horário pede confirmação", C.missasDoDia(em(2027, 1, 1), dados).confirmar, true],
+  ["antes da missa", proxima(em(2027, 1, 10, 8, 30)), "2027-01-10 09:00 30"],
+  ["no minuto em que começa", proxima(em(2027, 1, 10, 9, 0)), "2027-01-10 09:00 0"],
+  ["ainda em andamento aos 59 min", proxima(em(2027, 1, 10, 9, 59)), "2027-01-10 09:00 -59"],
+  ["depois de 1 hora mostra a seguinte", proxima(em(2027, 1, 10, 10, 0)), "2027-01-10 19:00 540"],
+  ["vira o ano e pula o dia a confirmar", proxima(em(2026, 12, 31, 12, 0)), "2027-01-03 10:00 4200"],
+  ["secretaria aberta de manhã", C.secretariaAberta(em(2027, 1, 5, 8, 0), dados), true],
+  ["secretaria fecha para o almoço", C.secretariaAberta(em(2027, 1, 5, 12, 0), dados), false],
+  ["secretaria fechada na segunda", C.secretariaAberta(em(2027, 1, 4, 9, 0), dados), false],
+  ["secretaria fechada em data especial", C.secretariaAberta(em(2027, 1, 1, 9, 0), dados), false],
+  ["conferido há 1 mês ainda vale", C.desatualizado(em(2027, 2, 1), dados), false],
+  ["conferido há 3 meses gera aviso", C.desatualizado(em(2027, 4, 1), dados), true],
+  ["horários iguais são agrupados", JSON.stringify(C.agrupar(C.missasDoDia(em(2027, 1, 10), dados).missas)), '[{"nome":"Santa Missa","horas":["09:00","19:00"]}]'],
+  ["lembrete tem início e fim", new URL(C.linkAgenda(em(2027, 1, 6), dados.missas[2], dados)).searchParams.get("dates"), "20270106T193000/20270106T203000"],
+  ["formato da hora", ["09:00", "10:30"].map(C.horaBR).join(), "9h,10h30"],
+  ["formato da espera", [5, 60, 95].map(C.espera).join(), "5 min,1 hora,1 hora e 35 min"]
+];
+let falhas = 0;
+for (const [nome, obtido, esperado] of casos) {
+  const li = document.createElement("li"), ok = obtido === esperado;
+  li.textContent = ok ? nome : `${nome}: esperava ${esperado}, veio ${obtido}`;
+  if (!ok) { falhas++; li.className = "falhou"; }
+  document.getElementById("lista").append(li);
+}
+document.getElementById("resumo").textContent = falhas ? `${falhas} de ${casos.length} falharam` : `${casos.length} testes passaram`;
+</script>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "Santuário São Francisco de Assis",
+  "short_name": "São Francisco",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8ebda",
+  "theme_color": "#664532",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
