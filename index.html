@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#664532">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Santuário São Francisco de Assis</title>
+<meta name="description" content="App do Santuário São Francisco de Assis, no Xaxim, em Curitiba, com abas de missas, agenda, Campanha do Tijolinho, transmissão ao vivo, orações e secretaria. Mostra a próxima missa e os próximos dias. Página independente em marrom, ocre e creme, com a igreja desenhada entre araucárias.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+/* marrom, ocre e creme das artes do santuário no Instagram */
+:root {
+  color-scheme: light dark;
+  --ceu: #f8ebda; --tinta: #4a2c1b; --terra: #664532; --longe: #dcc4a2; --parede: #fff8ec; --fundo: #fffcf7; --texto: #3b2417;
+  --suave: #765c4b; --linha: #eadcc8; --marca: #664532; --hora: #664532; --hora-texto: #fff6e8; --ocre: #9c681f; --link: #855412; --bloco: #f8ebda;
+  --titulo: Alegreya, "Palatino Linotype", Palatino, Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    --ceu: #4b3122; --tinta: #fbeeda; --terra: #150d08; --longe: #6d4a35; --parede: #d9bf9b; --fundo: #1f1510; --texto: #f6e8d5;
+    --suave: #cdb498; --linha: #49362a; --marca: #332219; --hora: #f0d9b5; --hora-texto: #3a2214; --ocre: #8a5a18; --link: #edc27f; --bloco: #2c1e16;
+  }
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] {
+  color-scheme: dark;
+    --ceu: #4b3122; --tinta: #fbeeda; --terra: #150d08; --longe: #6d4a35; --parede: #d9bf9b; --fundo: #1f1510; --texto: #f6e8d5;
+    --suave: #cdb498; --linha: #49362a; --marca: #332219; --hora: #f0d9b5; --hora-texto: #3a2214; --ocre: #8a5a18; --link: #edc27f; --bloco: #2c1e16;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 18px/1.5 "Alegreya Sans", system-ui, "Segoe UI", sans-serif; overflow-x: clip; }
+[hidden] { display: none !important; }
+p, ul, dl, dd, h1, h2, h3 { margin: 0; padding: 0; }
+ul { list-style: none; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 700; line-height: 1.12; text-wrap: balance; }
+h2 { font-size: 1.9rem; }
+h3 { font-size: 1.35rem; }
+a { color: var(--link); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid #d79a3f; outline-offset: 2px; }
+.miolo { max-width: 1080px; margin: 0 auto; padding-inline: 20px; }
+.icone { width: 25px; height: 25px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* barra do topo e abas */
+.barra { background: var(--marca); color: #fff6e8; padding-top: env(safe-area-inset-top); }
+.barra .miolo { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 64px; }
+.marca { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; font: 700 1.2rem/1.1 var(--titulo); text-wrap: balance; }
+.marca svg { width: 54px; height: 34px; flex: none; }
+.abas { position: fixed; z-index: 5; inset: auto 0 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--marca); padding: 0 4px env(safe-area-inset-bottom); border-top: 1px solid #ffffff2e; }
+.abas a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px; color: #ecd9c3; font-size: .9rem; font-weight: 500; text-decoration: none; }
+.abas a[aria-current] { color: #fff; font-weight: 700; box-shadow: inset 0 3px #e2ac55; }
+.abas .extra { display: none; }
+
+/* início */
+.topo { position: relative; background: var(--ceu); color: var(--tinta); padding: 30px 0 250px; overflow: hidden; }
+.topo .miolo { position: relative; z-index: 1; }
+.topo h1 { font: 700 1.15rem/1.3 "Alegreya Sans", system-ui, sans-serif; }
+.gigante { font: 700 clamp(5rem, 25vw, 8.5rem)/.95 var(--titulo); letter-spacing: -.02em; font-variant-numeric: lining-nums; }
+.quando { font-size: 1.35rem; font-weight: 700; line-height: 1.25; margin-top: 8px; }
+.falta { font-size: 1.1rem; }
+.cena { position: absolute; inset: auto 0 -1px; width: 100%; height: 235px; }
+.acoes { background: var(--terra); color: #fff6e8; }
+.acoes .miolo { display: grid; grid-template-columns: repeat(4, 1fr); padding: 4px 8px 18px; }
+.acoes a { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 2px; color: inherit; font-weight: 500; font-size: .98rem; text-align: center; text-decoration: none; border-radius: 10px; }
+
+/* capa das páginas internas */
+.capa { position: relative; background: var(--ceu); color: var(--tinta); overflow: hidden; }
+.capa > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.capa .miolo { position: relative; padding-block: 40px 36px; }
+.capa h1 { font-size: clamp(2.3rem, 9vw, 3.3rem); line-height: 1.02; }
+.capa h1:focus { outline: 0; }
+.capa p { font-size: 1.15rem; max-width: 40ch; margin-top: 8px; }
+
+.pagina { padding-block: 40px 56px; }
+.duas { display: grid; gap: 48px; }
+.pilha { display: grid; gap: 36px; align-content: start; }
+.linhas { margin-top: 16px; border-top: 1px solid var(--linha); }
+.linhas > li { display: grid; grid-template-columns: 6.4rem 1fr; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--linha); }
+.dia { font-weight: 700; line-height: 1.3; }
+.dia span { display: block; font-weight: 400; color: var(--suave); font-size: 1rem; }
+.missa { display: flex; align-items: center; gap: 12px; line-height: 1.25; }
+.missa + .missa { margin-top: 8px; }
+.pilula { flex: none; min-width: 5rem; padding: 3px 12px 4px; border-radius: 99px; background: var(--hora); color: var(--hora-texto); text-align: center; font: 700 1.25rem/1.3 var(--titulo); font-variant-numeric: lining-nums; }
+.missa small { display: block; font-size: 1rem; color: var(--suave); }
+.texto p + p, .texto h3 + p { margin-top: 8px; }
+.nota { color: var(--suave); font-size: 1rem; margin-top: 12px; }
+.botao { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; margin-top: 16px; padding: 8px 22px; border: 0; border-radius: 99px; background: var(--ocre); color: #fff; font: 700 1.08rem/1.2 "Alegreya Sans", system-ui, sans-serif; text-decoration: none; cursor: pointer; }
+.info { margin-top: 16px; border-top: 1px solid var(--linha); }
+.info div { padding: 14px 0; border-bottom: 1px solid var(--linha); }
+.info dt { color: var(--suave); font-size: 1rem; }
+.info dd { font-weight: 700; font-size: 1.15rem; line-height: 1.35; overflow-wrap: anywhere; }
+.info dd + dd { font-weight: 400; font-size: 1.05rem; }
+
+.obra { position: relative; background: var(--ocre); color: #fff; overflow: hidden; }
+.obra > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.obra .miolo { position: relative; padding-block: 44px 48px; }
+.obra p { font-size: 1.2rem; max-width: 46ch; margin-top: 8px; }
+.obra .botao { background: #fff6e8; color: #5b3a12; }
+
+.preces { display: grid; gap: 40px; font: 500 1.2rem/1.5 var(--titulo); }
+.preces h2 { margin-bottom: 12px; }
+.preces p + p { margin-top: 16px; }
+.mais li { border-bottom: 1px solid var(--linha); }
+.mais a { display: flex; align-items: center; gap: 16px; padding: 18px 0; color: inherit; text-decoration: none; }
+.mais strong { display: block; font: 700 1.3rem/1.2 var(--titulo); }
+.mais span { color: var(--suave); }
+footer { background: var(--bloco); color: var(--suave); padding: 26px 0 calc(92px + env(safe-area-inset-bottom)); font-size: 1rem; }
+footer p { max-width: 70ch; }
+
+@media (min-width: 900px) {
+  .barra { position: sticky; top: 0; z-index: 5; }
+  .barra .miolo { min-height: 72px; }
+  .abas { position: static; display: flex; gap: 2px; padding: 0; border: 0; background: none; }
+  .abas a { min-height: 72px; padding: 0 12px; font-size: 1.05rem; }
+  .abas a[aria-current] { box-shadow: inset 0 -4px #e2ac55; }
+  .abas .icone, .abas .so-celular { display: none; }
+  .abas .extra { display: flex; }
+  .topo { padding: 52px 0 130px; }
+  .cena { height: 370px; }
+  .acoes .miolo { padding: 8px 20px 20px; gap: 12px; }
+  .acoes a { flex-direction: row; justify-content: center; gap: 12px; font-size: 1.1rem; min-height: 56px; }
+  .acoes a:hover { background: #ffffff1a; }
+  .capa .miolo { padding-block: 60px 54px; }
+  .pagina { padding-block: 56px 80px; }
+  .duas { grid-template-columns: 3fr 2fr; gap: 72px; }
+  .linhas > li { grid-template-columns: 11rem 1fr; }
+  .preces { grid-template-columns: 1fr 1fr; gap: 56px 72px; }
+  footer { padding-bottom: 30px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- fachada, desenhada a partir do logo do santuário -->
+    <g id="igreja">
+      <path fill="var(--parede)" d="M-250 0V-88Q0-262 250-88V0Z"/>
+      <g fill="currentColor">
+        <path d="M-275-88Q0-330 275-88L262-70Q0-262-262-70ZM-256-88h16V0h-16ZM240-88h16V0h-16ZM-256-9H256V0H-256Z"/>
+        <path d="M-27-325H27V0H-27ZM-222-20H-128V-104ZM222-20H128V-104ZM-108-88Q0-146 108-88V-76H-108ZM-88-66h30V0h-30ZM58-66h30V0H58Z"/>
+      </g>
+      <path fill="none" stroke="currentColor" stroke-width="12" d="M-198-162Q-110-238-20-244M198-162Q110-238 20-244"/>
+      <path stroke="var(--parede)" stroke-width="7" d="M0-312V-258M-14-295H14"/>
+    </g>
+    <g id="araucaria">
+      <path fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" d="M0 0V-164M0-88Q36-88 50-116M0-88Q-36-88-50-116M0-108Q40-106 62-138M0-108Q-40-106-62-138M0-128Q30-126 40-156M0-128Q-30-126-40-156"/>
+      <g fill="currentColor"><ellipse cx="50" cy="-118" rx="19" ry="9"/><ellipse cx="-50" cy="-118" rx="19" ry="9"/><ellipse cx="64" cy="-141" rx="23" ry="10"/><ellipse cx="-64" cy="-141" rx="23" ry="10"/><ellipse cx="38" cy="-160" rx="25" ry="10"/><ellipse cx="-38" cy="-160" rx="25" ry="10"/><ellipse cy="-168" rx="27" ry="10"/></g>
+    </g>
+    <path id="ave" fill="currentColor" d="M0 0C-8-13-22-19-36-17-27-11-21-3-14 5-20 8-27 9-34 14-22 16-8 15 2 9 9 8 14 4 21 3 17 0 14-3 9-3 13-13 13-23 7-33 1-25-2-13 0 0Z"/>
+    <pattern id="azulejo" width="140" height="140" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="var(--longe)" stroke-width="2" opacity=".38"><circle cx="35" cy="35" r="31"/><circle cx="105" cy="105" r="31"/><circle cx="105" cy="35" r="31"/><circle cx="35" cy="105" r="31"/></g>
+      <g fill="var(--longe)" opacity=".38"><path id="tau" d="M16 18q19 5 38 0v11q-7-3-14-3 0 14 3 28H27q3-14 3-28-7 0-14 3z"/><use href="#tau" x="70" y="70"/>
+      <path id="lirio" d="M105 13q12 14 0 32-12-18 0-32M101 46q-3-15-20-17 1 15 17 20M109 46q3-15 20-17-1 15-17 20M97 49h16v4H97ZM105 53q8 6 0 13-8-7 0-13"/><use href="#lirio" x="-70" y="70"/></g>
+    </pattern>
+    <pattern id="tijolos" width="96" height="56" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="2"><path d="M0 1H96M0 29H96M24 1V29M72 29V57"/></g>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="barra"><div class="miolo">
+  <a class="marca" href="#inicio">
+    <svg viewBox="-280 -330 560 335" style="color:#fff6e8;--parede:#664532" aria-hidden="true"><use href="#igreja"/></svg>
+    <span id="nome"></span>
+  </a>
+  <nav class="abas" id="abas" aria-label="Seções"></nav>
+</div></div>
+
+<div data-pagina="inicio">
+  <header class="topo">
+    <div class="miolo">
+      <h1 id="rotulo"></h1>
+      <p class="gigante" id="hora"></p>
+      <p class="quando" id="quando"></p>
+      <p class="falta" id="falta"></p>
+    </div>
+    <svg class="cena" viewBox="0 0 1200 300" preserveAspectRatio="xMaxYMax slice" style="color:var(--terra)" aria-hidden="true">
+      <path fill="var(--longe)" d="M0 268C190 236 350 262 520 236S800 176 960 200s170 10 240-8V300H0Z"/>
+      <use href="#araucaria" transform="translate(628 268) scale(.6)"/><use href="#araucaria" transform="translate(752 258) scale(.95)"/><use href="#araucaria" transform="translate(1146 256) scale(.68)"/>
+      <path fill="currentColor" d="M0 292C220 270 420 288 620 268S850 228 965 228s155 26 235 24V300H0Z"/>
+      <use href="#igreja" transform="translate(966 231) scale(.44)"/>
+      <use href="#ave" transform="translate(872 72) scale(.8)"/><use href="#ave" transform="translate(1068 88) scale(.6)"/><use href="#ave" transform="translate(1120 56) scale(.85)"/>
+    </svg>
+  </header>
+  <div class="acoes"><div class="miolo" id="acoes"></div></div>
+  <main class="miolo pagina duas">
+    <section>
+      <h2>Próximas missas</h2>
+      <ul class="linhas" id="proximas"></ul>
+      <a class="botao" href="#missas">Ver todos os horários</a>
+    </section>
+    <section class="pilha">
+      <div class="texto">
+        <h2>Maria, passa à frente</h2>
+        <p style="margin-top:12px">É o tema da Quarta-feira da Intercessão, toda quarta às 19h30. Leve suas intenções e convide alguém que precisa de oração.</p>
+        <p><a href="https://www.instagram.com/p/DhQorGAA3QD/" target="_blank" rel="noopener">Ver o convite no Instagram</a></p>
+      </div>
+      <div class="texto">
+        <h2>Missa de casa</h2>
+        <p style="margin-top:12px">Aos domingos, as missas das 9h e das 10h30 costumam ser transmitidas pelo YouTube.</p>
+        <p><a href="#ao-vivo">Assistir ao vivo</a></p>
+      </div>
+    </section>
+  </main>
+  <section class="obra">
+    <svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#tijolos)"/></svg>
+    <div class="miolo">
+      <h2>Campanha do Tijolinho</h2>
+      <p>Ajude nas obras do santuário. Veja o que está sendo construído e como participar.</p>
+      <a class="botao" href="#tijolinho">Quero ajudar</a>
+    </div>
+  </section>
+</div>
+
+<div data-interna hidden>
+  <header class="capa">
+    <svg aria-hidden="true"><rect id="fundo-capa" width="100%" height="100%" fill="url(#azulejo)"/></svg>
+    <div class="miolo"><h1 id="titulo" tabindex="-1"></h1><p id="subtitulo"></p></div>
+  </header>
+  <main class="miolo pagina">
+
+    <div data-pagina="missas" class="duas">
+      <section>
+        <h2>Toda semana</h2>
+        <ul class="linhas" id="semana"></ul>
+        <p class="nota">Em feriados e dias santos os horários podem mudar. Confirme com a secretaria.</p>
+      </section>
+      <section class="pilha">
+        <div><h2>Uma vez por mês</h2><ul class="linhas" id="mensal"></ul></div>
+        <div class="texto">
+          <h2>Confissões</h2>
+          <p style="margin-top:12px" id="confissoes"></p>
+          <a class="botao" data-whats="Paz e bem! Gostaria de saber os horários de confissão.">Perguntar no WhatsApp</a>
+        </div>
+      </section>
+    </div>
+
+    <div data-pagina="agenda" class="duas">
+      <section>
+        <h2>Próximos dias</h2>
+        <ul class="linhas" id="lista-agenda"></ul>
+      </section>
+      <section class="pilha">
+        <div class="texto"><h2>Durante o ano</h2></div>
+        <div class="texto"><h3>Festa de São Francisco</h3><p>O padroeiro é celebrado em 4 de outubro. Em 2026 houve tríduo, bênção dos animais, bolo de São Francisco e missa solene.</p></div>
+        <div class="texto"><h3>Bazar Desapega que Eu Pego</h3><p>Tem mais de 10 anos. A edição de 2026 foi de 7 a 18 de novembro, com entrada pela Rua Innocente Rebellato, 164.</p></div>
+        <div class="texto"><h3>Retiro para Mulheres</h3><p>A segunda edição foi em 20 de setembro de 2026, com missa, palestras e adoração.</p></div>
+      </section>
+    </div>
+
+    <div data-pagina="tijolinho" class="duas">
+      <section class="pilha">
+        <div class="texto">
+          <h2>O que está sendo construído</h2>
+          <p style="margin-top:12px">A nova secretaria paroquial e salas anexas do santuário. Toda a renda da Festa de São Francisco de 2026 foi destinada à conclusão dessa obra.</p>
+          <p>O bazar de novembro também ajudou: o valor arrecadado foi para a construção e para as pastorais.</p>
+        </div>
+        <div class="texto" id="pix" hidden>
+          <h2>Doe por Pix</h2>
+          <p style="margin-top:12px">Chave: <strong id="chave"></strong><br><span id="favorecido"></span></p>
+          <button class="botao" id="copiar" type="button">Copiar chave</button>
+        </div>
+      </section>
+      <section class="texto">
+        <h2>Como participar</h2>
+        <p style="margin-top:12px" id="tijolinho-como"></p>
+        <a class="botao" data-whats="Paz e bem! Quero ajudar na Campanha do Tijolinho. Como posso participar?">Falar no WhatsApp</a>
+        <p class="nota">Para sua segurança, doe só pelos dados que a própria secretaria passar.</p>
+      </section>
+    </div>
+
+    <div data-pagina="ao-vivo" class="duas">
+      <section>
+        <h2>Transmissões de domingo</h2>
+        <ul class="linhas" id="lives"></ul>
+        <a class="botao" id="youtube" target="_blank" rel="noopener">Abrir o YouTube do santuário</a>
+      </section>
+      <section class="texto">
+        <h2>Missas gravadas</h2>
+        <p style="margin-top:12px">Perdeu a transmissão? As missas anteriores ficam na aba "Ao vivo" do canal.</p>
+        <p class="nota">As transmissões podem mudar sem aviso. O canal mostra a programação do dia.</p>
+      </section>
+    </div>
+
+    <div data-pagina="oracoes" class="preces">
+      <section>
+        <h2>Oração de São Francisco</h2>
+        <p>Senhor, fazei-me instrumento de vossa paz.<br>Onde houver ódio, que eu leve o amor;<br>Onde houver ofensa, que eu leve o perdão;<br>Onde houver discórdia, que eu leve a união;<br>Onde houver dúvida, que eu leve a fé;<br>Onde houver erro, que eu leve a verdade;<br>Onde houver desespero, que eu leve a esperança;<br>Onde houver tristeza, que eu leve a alegria;<br>Onde houver trevas, que eu leve a luz.</p>
+        <p>Ó Mestre, fazei que eu procure mais<br>consolar que ser consolado;<br>compreender que ser compreendido;<br>amar que ser amado.<br>Pois é dando que se recebe,<br>é perdoando que se é perdoado,<br>e é morrendo que se vive para a vida eterna.</p>
+      </section>
+      <section>
+        <h2>Pai-Nosso</h2>
+        <p>Pai nosso, que estais nos céus,<br>santificado seja o vosso nome;<br>venha a nós o vosso reino;<br>seja feita a vossa vontade,<br>assim na terra como no céu.</p>
+        <p>O pão nosso de cada dia nos dai hoje;<br>perdoai-nos as nossas ofensas,<br>assim como nós perdoamos<br>a quem nos tem ofendido;<br>e não nos deixeis cair em tentação,<br>mas livrai-nos do mal. Amém.</p>
+      </section>
+      <section>
+        <h2>Ave-Maria</h2>
+        <p>Ave Maria, cheia de graça,<br>o Senhor é convosco;<br>bendita sois vós entre as mulheres,<br>e bendito é o fruto do vosso ventre, Jesus.</p>
+        <p>Santa Maria, Mãe de Deus,<br>rogai por nós, pecadores,<br>agora e na hora da nossa morte. Amém.</p>
+      </section>
+      <section>
+        <h2>Glória ao Pai</h2>
+        <p>Glória ao Pai, ao Filho e ao Espírito Santo.<br>Como era no princípio, agora e sempre.<br>Amém.</p>
+      </section>
+    </div>
+
+    <div data-pagina="secretaria" class="duas">
+      <section><h2>Atendimento</h2><dl class="info" id="info"></dl></section>
+      <section class="texto">
+        <h2>Fale com a secretaria</h2>
+        <p style="margin-top:12px">Tire dúvidas sobre batismo, casamento, intenções de missa e outros assuntos.</p>
+        <a class="botao" data-whats="Paz e bem! Gostaria de uma informação.">Chamar no WhatsApp</a>
+      </section>
+    </div>
+
+    <div data-pagina="mais"><ul class="mais" id="lista-mais"></ul></div>
+  </main>
+</div>
+
+<footer><div class="miolo"><p>App independente, não é um canal oficial do santuário. Informações do Instagram e do YouTube do santuário e do site da Arquidiocese de Curitiba, consultados em 27 de dezembro de 2026.</p></div></footer>
+
+<script>
+// ===== EDITE AQUI =====
+const PAROQUIA = {
+  nome: "Santuário São Francisco de Assis",
+  paroco: "Padre Luiz Alberto Kleina",
+  endereco: "Rua Francisco Derosso, 715, Xaxim, Curitiba\u00a0-\u00a0PR",
+  telefone: "(41) 3275-1213",
+  whatsapp: "5541992900270",                  // só números, com 55 e DDD
+  instagram: "santuariosaofranciscodeassis",  // sem o arroba
+  youtube: "https://www.youtube.com/@santuariosaofranciscodeass6010/streams",
+  secretaria: ["Terça a sábado", "8h às 12h e 13h30 às 18h"],
+
+  // dia: 0 = domingo, 1 = segunda ... 6 = sábado
+  // mensal: 1 = só na primeira vez que esse dia cai no mês
+  missas: [
+    { dia: 0, hora: "09:00", nome: "Santa Missa" },
+    { dia: 0, hora: "10:30", nome: "Santa Missa" },
+    { dia: 0, hora: "19:00", nome: "Santa Missa" },
+    { dia: 3, hora: "19:30", nome: "Quarta-feira da Intercessão" },
+    { dia: 6, hora: "18:00", nome: "Santa Missa" },
+    { dia: 5, hora: "15:00", nome: "Missa do Sagrado Coração de Jesus", mensal: 1 }
+  ],
+
+  // Datas especiais trocam os horários normais do dia. Depois que passam, somem sozinhas.
+  // Sem a lista "missas", o dia aparece como "horário a confirmar".
+  especiais: [
+    { data: "2026-12-27", titulo: "Sagrada Família", missas: [
+      { hora: "09:00", nome: "Pe. Kleina" }, { hora: "10:30", nome: "Pe. Kleina" },
+      { hora: "12:00", nome: "Pe. Kleina" }, { hora: "19:00", nome: "Frei Cleidimar" } ] },
+    { data: "2026-12-31", titulo: "Véspera de Ano-Novo" },
+    { data: "2027-01-01", titulo: "Ano-Novo" }
+  ],
+
+  confissoes: "",   // ex.: "Quinta, das 17h às 19h". Vazio = pede para confirmar
+  tijolinho: {
+    como: "",       // ex.: "Cada tijolinho custa R$ 00." Vazio = pede para falar com a secretaria
+    pix: "",        // a chave só aparece no app se for preenchida
+    favorecido: ""
+  }
+};
+// ===== FIM DA EDIÇÃO =====
+
+const ICONES = {
+  inicio: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4Z"/>',
+  missas: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/>',
+  agenda: '<rect x="4" y="5.500" width="16" height="14.500" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
+  tijolinho: '<path d="M3.500 6h17v12h-17ZM3.500 12h17M9 6v6M15 12v6"/>',
+  vivo: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3Z"/>',
+  oracoes: '<path d="M12 4v16M7.500 9h9"/>',
+  secretaria: '<circle cx="12" cy="8" r="3.500"/><path d="M5 20c.5-4 3-6 7-6s6.500 2 7 6"/>',
+  mais: '<path d="M5 7h14M5 12h14M5 17h14"/>',
+  mapa: '<path d="M12 21s7-6.200 7-11.500a7 7 0 0 0-14 0C5 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/>',
+  whatsapp: '<path d="M3.500 20.500l1.300-4.300a8.500 8.500 0 1 1 3.200 3.100Z"/><path d="M8.500 10.500h7M8.500 13.500h4.500"/>',
+  telefone: '<path d="M5 4h4l1.500 5-2.300 1.500a12 12 0 0 0 5.300 5.300L15 13.500l5 1.500v4a1.500 1.500 0 0 1-1.500 1.500A15 15 0 0 1 3.500 5.500 1.500 1.500 0 0 1 5 4Z"/>',
+  instagram: '<rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>'
+};
+// id, nome na aba, ícone, título, subtítulo, só no menu Mais (no celular)
+const PAGINAS = [
+  ["inicio", "Início", "inicio"],
+  ["missas", "Missas", "missas", "Missas e confissões", "Todos os horários do santuário."],
+  ["agenda", "Agenda", "agenda", "Agenda", "O que acontece nas próximas duas semanas."],
+  ["tijolinho", "Tijolinho", "tijolinho", "Campanha do Tijolinho", "Ajude nas obras do santuário."],
+  ["ao-vivo", "Ao vivo", "vivo", "Missa ao vivo", "Acompanhe de casa pelo YouTube.", true],
+  ["oracoes", "Orações", "oracoes", "Orações", "Para rezar em casa ou na igreja.", true],
+  ["secretaria", "Secretaria", "secretaria", "Secretaria", "Pároco, atendimento e contatos.", true],
+  ["mais", "Mais", "mais", "Mais", ""]
+];
+const DIAS = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+const DURACAO = 60; // minutos em que a missa aparece como "acontecendo agora"
+const P = PAROQUIA;
+const $ = id => document.getElementById(id);
+const el = (tag, classe, ...dentro) => {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  e.append(...dentro.filter(x => x));
+  return e;
+};
+const icone = nome => { const t = el("template"); t.innerHTML = `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[nome]}</svg>`; return t.content; };
+const horaBR = t => { const [h, min] = t.split(":"); return Number(h) + "h" + (min === "00" ? "" : min); };
+const externo = (a, href) => { a.href = href; if (href.startsWith("http")) { a.target = "_blank"; a.rel = "noopener"; } return a; };
+const missaEl = (hora, nome) => el("div", "missa", el("span", "pilula", horaBR(hora)), el("div", "", nome));
+const porHora = (a, b) => a.hora.localeCompare(b.hora);
+
+// ---- calendário ----
+const dataISO = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+function doDia(d) {
+  const especial = P.especiais.find(e => e.data === dataISO(d));
+  if (especial) return { titulo: especial.titulo, missas: especial.missas || [], confirmar: !especial.missas };
+  return { missas: P.missas.filter(m => m.dia === d.getDay() && (!m.mensal || Math.ceil(d.getDate() / 7) === m.mensal)).sort(porHora) };
+}
+function calendario(quantos) {
+  const h = new Date();
+  return Array.from({ length: quantos }, (_, i) => {
+    const data = new Date(h.getFullYear(), h.getMonth(), h.getDate() + i);
+    return { i, data, ...doDia(data) };
+  });
+}
+const nomeDia = c => c.i === 0 ? "Hoje" : c.i === 1 ? "Amanhã" : DIAS[c.data.getDay()];
+const dataCurta = (d, mes = "long") => d.toLocaleDateString("pt-BR", { day: "numeric", month: mes });
+function futuras() {
+  const agora = new Date();
+  return calendario(15).flatMap(c => c.missas.map(m => {
+    const [h, min] = m.hora.split(":");
+    const inicio = new Date(c.data.getFullYear(), c.data.getMonth(), c.data.getDate(), h, min);
+    return { c, m, espera: Math.ceil((inicio - agora) / 60000) };
+  })).filter(x => x.espera > -DURACAO);
+}
+
+function atualizar() {
+  const [prox, ...resto] = futuras();
+  if (prox) {
+    const { c, m, espera } = prox, h = Math.floor(espera / 60), min = espera % 60;
+    $("rotulo").textContent = espera <= 0 ? "Acontecendo agora" : "Próxima missa";
+    $("hora").textContent = horaBR(m.hora);
+    $("quando").textContent = c.i < 2 ? nomeDia(c) : `${nomeDia(c)}, ${dataCurta(c.data)}`;
+    $("falta").textContent = m.nome + (espera <= 0 || espera >= 1440 ? "" : espera < 60 ? `, começa em ${min} min` : `, começa em ${h}h${min ? " " + min + "min" : ""}`);
+  } else $("rotulo").textContent = "Horários em breve";
+
+  $("proximas").replaceChildren(...resto.slice(0, 4).map(({ c, m }) =>
+    el("li", "", el("p", "dia", nomeDia(c), el("span", "", dataCurta(c.data))), missaEl(m.hora, m.nome))));
+
+  $("lista-agenda").replaceChildren(...calendario(15).filter(c => c.missas.length || c.confirmar).map(c =>
+    el("li", "", el("p", "dia", nomeDia(c), el("span", "", dataCurta(c.data))),
+      el("div", "", c.titulo && el("h3", "", c.titulo),
+        c.confirmar && el("p", "", "Horário a confirmar com a secretaria"),
+        ...c.missas.map(m => { const e = missaEl(m.hora, m.nome); if (c.titulo) e.style.marginTop = "8px"; return e; })))));
+}
+
+// ---- conteúdo fixo ----
+const tel = "tel:+55" + P.telefone.replace(/\D/g, "");
+const insta = "https://www.instagram.com/" + P.instagram + "/";
+const whats = texto => "https://wa.me/" + P.whatsapp + (texto ? "?text=" + encodeURIComponent(texto) : "");
+const mapa = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(P.nome + ", " + P.endereco);
+
+$("nome").textContent = P.nome;
+for (const [texto, ic, href] of [["Instagram", "instagram", insta], ["WhatsApp", "whatsapp", whats()], ["Como chegar", "mapa", mapa], ["Ligar", "telefone", tel]])
+  $("acoes").append(externo(el("a", "", icone(ic), el("span", "", texto)), href));
+for (const a of document.querySelectorAll("[data-whats]")) externo(a, whats(a.dataset.whats));
+
+for (const dia of [0, 1, 2, 3, 4, 5, 6]) {
+  const missas = P.missas.filter(m => m.dia === dia && !m.mensal).sort(porHora);
+  if (missas.length) $("semana").append(el("li", "", el("p", "dia", DIAS[dia]), el("div", "", ...missas.map(m => missaEl(m.hora, m.nome)))));
+}
+for (const m of P.missas.filter(m => m.mensal))
+  $("mensal").append(el("li", "", el("p", "dia", `${m.mensal}ª ${DIAS[m.dia].toLowerCase()}`, el("span", "", "do mês")), missaEl(m.hora, m.nome)));
+for (const m of P.missas.filter(m => m.dia === 0 && m.hora < "12:00"))
+  $("lives").append(el("li", "", el("p", "dia", "Domingo"), missaEl(m.hora, m.nome)));
+$("youtube").href = P.youtube;
+$("confissoes").textContent = P.confissoes || "Os horários de confissão são informados pela secretaria.";
+$("tijolinho-como").textContent = P.tijolinho.como || "A secretaria informa o valor do tijolinho e as formas de doar. Chame no WhatsApp ou passe lá de terça a sábado.";
+if (P.tijolinho.pix) {
+  $("pix").hidden = false;
+  $("chave").textContent = P.tijolinho.pix;
+  $("favorecido").textContent = P.tijolinho.favorecido;
+  $("copiar").onclick = async () => {
+    try { await navigator.clipboard.writeText(P.tijolinho.pix); $("copiar").textContent = "Chave copiada"; }
+    catch { $("copiar").textContent = "Selecione a chave e copie"; }
+  };
+}
+const info = (titulo, ...linhas) => $("info").append(el("div", "", el("dt", "", titulo), ...linhas.map(x => el("dd", "", x))));
+info("Pároco", P.paroco);
+info("Horário", ...P.secretaria);
+info("Endereço", externo(el("a", "", P.endereco), mapa));
+info("Telefone", externo(el("a", "", P.telefone), tel));
+info("WhatsApp", externo(el("a", "", P.whatsapp.replace(/^55(\d\d)(\d{5})(\d{4})$/, "($1) $2-$3")), whats()));
+info("Instagram", externo(el("a", "", "@" + P.instagram), insta));
+
+// ---- abas ----
+for (const [id, nome, ic, titulo, sub, extra] of PAGINAS) {
+  const a = el("a", extra ? "extra" : id === "mais" ? "so-celular" : "", icone(ic), el("span", "", nome));
+  a.href = "#" + id;
+  $("abas").append(a);
+  if (extra) { const b = el("a", "", icone(ic), el("div", "", el("strong", "", titulo), el("span", "", sub))); b.href = "#" + id; $("lista-mais").append(el("li", "", b)); }
+}
+function abrir(foco) {
+  const pag = PAGINAS.find(x => "#" + x[0] === location.hash) || PAGINAS[0];
+  const [id, , , titulo, sub, extra] = pag;
+  for (const s of document.querySelectorAll("[data-pagina]")) s.hidden = s.dataset.pagina !== id;
+  document.querySelector("[data-interna]").hidden = id === "inicio";
+  $("titulo").textContent = titulo || "";
+  $("subtitulo").textContent = sub || "";
+  const obra = id === "tijolinho", capa = document.querySelector(".capa");
+  $("fundo-capa").setAttribute("fill", obra ? "url(#tijolos)" : "url(#azulejo)");
+  capa.style.cssText = obra ? "background:var(--ocre);color:#fff" : "";
+  for (const a of $("abas").children) {
+    const ativa = a.hash === "#" + id || (extra && a.hash === "#mais");
+    ativa ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current");
+  }
+  if (foco) { scrollTo(0, 0); if (id !== "inicio") $("titulo").focus({ preventScroll: true }); }
+}
+addEventListener("hashchange", () => abrir(true));
+abrir();
+atualizar();
+setInterval(atualizar, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) atualizar(); });
+</script>
+</body>
+</html>
